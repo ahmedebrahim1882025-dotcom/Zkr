@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ذكر صل على محمد ﷺ</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Cairo', sans-serif;
+  background: radial-gradient(circle at top, #c8f7d0, #ffffff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  direction: rtl;
+}
+
+.card {
+  width: 92%;
+  max-width: 460px;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(15px);
+  border-radius: 26px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+  padding: 25px;
+}
+
+h1 {
+  text-align: center;
+  color: #1b5e20;
+  font-size: 24px;
+}
+
+.sub {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  outline: none;
+}
+
+.center {
+  text-align: center;
+  margin-top: 18px;
+  padding: 15px;
+  background: #e8f5e9;
+  border-radius: 14px;
+  font-weight: bold;
+  color: #1b5e20;
+}
+
+.timer {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+.btn {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px;
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.start {
+  background: linear-gradient(135deg, #1b5e20, #43a047);
+  color: white;
+}
+
+.stop {
+  background: #c62828;
+  color: white;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>🌿 صلِّ على محمد ﷺ</h1>
+  <div class="sub">ذكر متكرر + تشغيل تلقائي</div>
+
+  <input class="input" id="minutes" type="number" placeholder="اكتب عدد الدقائق (مثال 10)" />
+
+  <div class="center">اللهم صلِّ على محمد</div>
+
+  <div class="timer" id="timer">-</div>
+
+  <button class="btn start" onclick="start()">ابدأ الذكر</button>
+  <button class="btn stop" onclick="stop()">إيقاف</button>
+</div>
+
+<audio id="audio" src="audio.mp3"></audio>
+
+<script>
+let interval;
+let seconds;
+let running = false;
+let wakeLock = null;
+
+// تشغيل إبقاء الشاشة شغالة (أفضل محاولة في المتصفح)
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch (e) {}
+}
+
+function start() {
+  if (running) return;
+
+  const min = parseInt(document.getElementById("minutes").value) || 10;
+  const audio = document.getElementById("audio");
+  const timer = document.getElementById("timer");
+
+  running = true;
+
+  keepAwake();
+
+  function cycle() {
+    seconds = min * 60;
+    audio.currentTime = 0;
+    audio.play();
+
+    clearInterval(interval);
+
+    interval = setInterval(() => {
+      seconds--;
+
+      let m = Math.floor(seconds / 60);
+      let s = seconds % 60;
+
+      timer.innerText = `الوقت المتبقي: ${m}:${s < 10 ? "0"+s : s}`;
+
+      if (seconds <= 0) {
+        clearInterval(interval);
+        cycle(); // 🔁 إعادة تلقائي
+      }
+    }, 1000);
+  }
+
+  cycle();
+}
+
+function stop() {
+  running = false;
+  clearInterval(interval);
+  document.getElementById("timer").innerText = "تم الإيقاف";
+}
+
+</script>
+
+</body>
+</html>
